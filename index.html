@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff0050">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>TikTok Live Bot - Chào & Cảm Ơn Tặng Quà</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top App Bar -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-brands fa-tiktok brand-icon"></i>
+                <div class="brand-text">
+                    <h1>TikTok Live Assistant</h1>
+                    <span class="badge" id="connStatusBadge"><i class="fa-solid fa-circle-dot"></i> Ngoại tuyến</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btnBGMState" class="icon-btn" title="Bật/Tắt Nhạc Nền (BGM)">
+                    <i class="fa-solid fa-music"></i>
+                </button>
+                <button id="btnNextBGM" class="icon-btn" title="Chuyển Nhạc Ngẫu Nhiên">
+                    <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <button id="btnTTSState" class="icon-btn active" title="Bật/Tắt Giọng Đọc">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="tab-live">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span>Livestream</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-greetings">
+                <i class="fa-solid fa-comments"></i>
+                <span>Lời Chào</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-gifts">
+                <i class="fa-solid fa-gift"></i>
+                <span>Cảm Ơn Quà</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-audio">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Cài Đọc</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-apk">
+                <i class="fa-brands fa-android"></i>
+                <span>Build APK</span>
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- TAB 1: LIVESTREAM DASHBOARD -->
+            <section id="tab-live" class="tab-pane active">
+                <!-- Compact Banner shown when connected -->
+                <div id="connectedBanner" class="connected-banner" style="display: none;">
+                    <div class="banner-status">
+                        <span class="pulse-online"></span>
+                        <span>Đang kết nối Live: <strong id="connectedUsername">@channel</strong></span>
+                    </div>
+                    <button id="btnToggleConnCard" class="btn-sm btn-ghost"><i class="fa-solid fa-pen-to-square"></i> Đổi ID</button>
+                </div>
+
+                <!-- Connection Card (Khoanh Đỏ - Tự động ẩn khi đã kết nối để mở rộng hiển thị) -->
+                <div id="connectionCard" class="card connection-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-tower-broadcast"></i> Kết Nối Phòng TikTok Live Thực Tế</h2>
+                    </div>
+                    <div class="connection-form">
+                        <div class="input-group">
+                            <span class="input-prefix">@</span>
+                            <input type="text" id="tiktokUsername" placeholder="Nhập Username kênh đang Livestream (vd: hoa_streamer)">
+                        </div>
+                        <button type="button" id="btnConnect" onclick="handleConnectClick()" class="btn btn-primary">
+                            <i class="fa-solid fa-play"></i> Bắt Đầu Lắng Nghe Live Thật
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thanh Điều Khiển Tách Biệt 2 Luồng TTS (Chào Hỏi & Cảm Ơn Quà) -->
+                <div class="card tts-streams-card">
+                    <div class="tts-streams-grid">
+                        <button type="button" id="btnToggleGreetTts" class="btn-stream-toggle active">
+                            <i class="fa-solid fa-user-tag"></i> Giọng Chào Hỏi: <strong id="lblGreetTtsStatus">BẬT</strong>
+                        </button>
+                        <button type="button" id="btnToggleGiftTts" class="btn-stream-toggle active">
+                            <i class="fa-solid fa-gift"></i> Giọng Cảm Ơn Quà: <strong id="lblGiftTtsStatus">BẬT</strong>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Chat & Auto Translation Card (Thay thế khoanh xanh) -->
+                <div class="card comment-feed-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-comments"></i> Bình Luận Live (Tự Động Dịch Tiếng Việt)</h2>
+                        <span class="tag tag-priority"><i class="fa-solid fa-language"></i> Auto Translate</span>
+                    </div>
+                    <div id="commentFeedContainer" class="comment-feed-container">
+                        <div class="comment-item system">
+                            <span class="comment-time">Hệ thống</span>
+                            <div class="comment-content">
+                                <strong>Hệ thống:</strong> Đang lắng nghe bình luận trực tiếp từ TikTok Live và tự động dịch mọi ngôn ngữ sang Tiếng Việt.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Realtime Event Log (Quà tặng & Người xem) -->
+                <div class="card log-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-gift"></i> Nhật Ký Quà Tặng & Người Vào Live</h2>
+                        <div class="card-header-actions">
+                            <button id="btnToggleLogCard" class="btn-sm btn-ghost"><i class="fa-solid fa-eye-slash"></i> Ẩn nhật ký</button>
+                            <button id="btnClearLog" class="btn-sm btn-ghost"><i class="fa-solid fa-trash"></i> Xóa log</button>
+                        </div>
+                    </div>
+                    <div id="eventLogContainer" class="log-container">
+                        <div class="log-item info">
+                            <span class="log-time">Hệ thống</span>
+                            <span class="log-text">Sẵn sàng nhận quà tặng và thông báo người vào live.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Test Simulator (Collapsible) -->
+                <details class="simulator-details">
+                    <summary><i class="fa-solid fa-vial"></i> Chế độ Thử nghiệm nội bộ (Test phím âm thanh)</summary>
+                    <div class="card simulator-card">
+                        <div class="sim-actions">
+                            <button id="simJoinBtn" class="btn btn-secondary">
+                                <i class="fa-solid fa-user-plus"></i> Test Giả lập Người Vào
+                            </button>
+                            <button id="simGiftRoseBtn" class="btn btn-gift">
+                                <i class="fa-solid fa-rose"></i> Test Tặng 1 Hoa Hồng
+                            </button>
+                            <button id="simGiftHeartBtn" class="btn btn-gift-high">
+                                <i class="fa-solid fa-heart"></i> Test Tặng 10 Tim Combo
+                            </button>
+                            <button id="simGiftLionBtn" class="btn btn-gift-super">
+                                <i class="fa-solid fa-crown"></i> Test Tặng Quà Khủng
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <!-- TAB 2: GREETINGS TEMPLATES -->
+            <section id="tab-greetings" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-comments"></i> Mẫu Câu Chào Ngẫu Nhiên</h2>
+                        <span class="tag tag-normal">Độ ưu tiên: Thường</span>
+                    </div>
+                    <p class="desc-text">Mỗi khi có người xem mới vào live, hệ thống sẽ chọn ngẫu nhiên 1 câu trong danh sách dưới đây để đọc. Sử dụng <code>{user}</code> đại diện cho **Tên hiển thị TikTok**.</p>
+                    
+                    <div class="add-template-form">
+                        <input type="text" id="newGreetInput" placeholder="Ví dụ: Chào mừng {user} đã tới buổi live hôm nay nha!">
+                        <button id="btnAddGreet" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm</button>
+                    </div>
+
+                    <ul id="greetList" class="template-list">
+                        <!-- Items rendered dynamically -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 3: GIFT THANK-YOU TEMPLATES -->
+            <section id="tab-gifts" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-gift"></i> Mẫu Câu Cảm Ơn Tặng Quà</h2>
+                        <span class="tag tag-priority"><i class="fa-solid fa-fire"></i> Độ ưu tiên: CAO NHẤT</span>
+                    </div>
+                    <p class="desc-text">Khi có người tặng quà, thông báo sẽ được **chèn lên đầu hàng chờ** để đọc ngay sau câu hiện tại. Các biến khả dụng: <code>{user}</code> (Tên hiển thị), <code>{gift}</code> (Tên món quà), <code>{count}</code> (Số lượng quà).</p>
+                    
+                    <div class="add-template-form">
+                        <input type="text" id="newGiftInput" placeholder="Ví dụ: Cảm ơn {user} rất nhiều đã tặng {gift} x{count} nhé!">
+                        <button id="btnAddGift" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm</button>
+                    </div>
+
+                    <ul id="giftList" class="template-list">
+                        <!-- Items rendered dynamically -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 4: AUDIO & BGM SETTINGS -->
+            <section id="tab-audio" class="tab-pane">
+                <!-- BGM Background Music Card -->
+                <div class="card bgm-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-compact-disc"></i> Nhạc Nền Ngẫu Nhiên (Bộ Nhớ Máy & Online)</h2>
+                        <span class="tag tag-priority"><i class="fa-solid fa-folder-open"></i> MP3 / Audio</span>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>Đang phát nhạc: <strong id="currentBgmTitle">Chưa bật nhạc nền</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Pick local audio files from phone / PC storage -->
+                    <div class="local-audio-picker">
+                        <input type="file" id="localBgmFileInput" accept="audio/*" multiple style="display: none;">
+                        <button id="btnSelectLocalBgm" class="btn btn-secondary btn-full">
+                            <i class="fa-solid fa-folder-open"></i> 📂 Chọn Nhạc Từ Bộ Nhớ Điện Thoại / Máy Tính
+                        </button>
+                    </div>
+
+                    <div class="add-template-form" style="margin-top: 10px;">
+                        <input type="text" id="customBgmUrlInput" placeholder="Hoặc dán link MP3 online (vd: http://.../song.mp3)">
+                        <button id="btnAddCustomBgm" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm Link</button>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>Âm lượng nhạc nền (BGM Volume): <strong id="bgmVolumeVal">25%</strong></span>
+                        </div>
+                        <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.25" class="slider">
+                    </div>
+
+                    <div class="sim-actions">
+                        <button id="btnToggleBgmPlay" class="btn btn-secondary">
+                            <i class="fa-solid fa-play"></i> Bật/Tắt Phát Nhạc
+                        </button>
+                        <button id="btnRandomBgm" class="btn btn-primary">
+                            <i class="fa-solid fa-shuffle"></i> Phát Bài Ngẫu Nhiên
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Cài Đặt Giọng Đọc (Speech TTS Settings)</h2>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label for="voiceSelect">Giọng đọc Tiếng Anh (English TTS Voice):</label>
+                        <select id="voiceSelect" class="form-control">
+                            <option value="">Đang tải danh sách giọng nói...</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>Tốc độ đọc (Rate): <strong id="rateVal">1.0x</strong></span>
+                        </div>
+                        <input type="range" id="speechRate" min="0.7" max="1.8" step="0.1" value="1.0" class="slider">
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>Cao độ giọng (Pitch): <strong id="pitchVal">1.0</strong></span>
+                        </div>
+                        <input type="range" id="speechPitch" min="0.8" max="1.4" step="0.1" value="1.0" class="slider">
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>Âm lượng giọng đọc (Voice Volume): <strong id="volumeVal">100%</strong></span>
+                        </div>
+                        <input type="range" id="speechVolume" min="0" max="1" step="0.1" value="1" class="slider">
+                    </div>
+
+                    <div class="setting-actions">
+                        <button id="btnTestVoice" class="btn btn-secondary">
+                            <i class="fa-solid fa-volume-high"></i> Nghe Thử Giọng Đọc
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: BUILD APK GUIDANCE -->
+            <section id="tab-apk" class="tab-pane">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-brands fa-android"></i> Hướng Dẫn Tải & Build File APK Android</h2>
+                    </div>
+                    
+                    <div class="apk-guide-content">
+                        <div class="guide-step">
+                            <div class="step-num">1</div>
+                            <div class="step-details">
+                                <h3>Cài đặt trực tiếp dưới dạng PWA (Cực kỳ đơn giản)</h3>
+                                <p>Mở đường dẫn này trên trình duyệt Chrome / Cốc Cốc trên điện thoại Android, nhấn vào menu <strong>⋮ (3 chấm)</strong> và chọn <strong>"Thêm vào Màn hình chính" (Add to Home Screen)</strong>. Ứng dụng sẽ biến thành 1 App di động chạy độc lập không khác gì APK!</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step">
+                            <div class="step-num">2</div>
+                            <div class="step-details">
+                                <h3>Tự động Build ra file .APK miễn phí bằng GitHub Actions</h3>
+                                <p>Dự án đã được tích hợp sẵn file Workflow tự động <code>.github/workflows/build_apk.yml</code>. Bạn chỉ cần làm theo 3 bước:</p>
+                                <ul>
+                                    <li>Tạo repository trên GitHub và đẩy mã nguồn dự án này lên.</li>
+                                    <li>GitHub Actions sẽ tự động biên dịch ứng dụng thành file <strong>.APK Android</strong> trong mục <strong>Actions -> Artifacts</strong>.</li>
+                                    <li>Tải file <code>.apk</code> về điện thoại và cài đặt trực tiếp!</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>

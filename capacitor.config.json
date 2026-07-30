@@ -1,0 +1,6 @@
+{
+  "appId": "com.tiktok.liveassistant",
+  "appName": "TikTok Live Assistant",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
