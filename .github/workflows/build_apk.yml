@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
 
       - name: Setup Java JDK
         uses: actions/setup-java@v4
@@ -24,10 +24,11 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Install Dependencies
+      - name: Install Dependencies & Prepare Android
         run: |
           npm install
-          npx cap add android || true
+          npx cap init "TikTok Live Assistant" "com.tiktok.liveassistant" --web-dir "."
+          npx cap add android
           npx cap sync android
 
       - name: Build Android APK
